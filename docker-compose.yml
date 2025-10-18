@@ -1,0 +1,39 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: latinAd-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: latinad
+      MYSQL_USER: latinad
+      MYSQL_PASSWORD: latinad
+    ports:
+      - "3306:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks:
+      - backend
+
+  app:
+    build: .
+    container_name: latinAd-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - .:/var/www
+    depends_on:
+      - db
+    networks:
+      - backend
+
+volumes:
+  dbdata:
+
+networks:
+  backend:
+    external: true
+    name: latinAd-network

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Display;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,11 +16,21 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'id' => 1,
+            'name' => 'Latin Ad',
+            'email' => 'tumail@gmail.com',
+            'password' => bcrypt('1234'),
+        ]);
+
+        Display::factory()->create([
+            'name' => 'Latin Ad Display 1',
+            'user_id' => 1,
+            'description' => 'This is a description for Display 1',
+            'price_per_day' => 1234.56,
+            'resolution_height' => 10,
+            'resolution_width' => 20,
+            'type' => 'indoor',
         ]);
     }
 }

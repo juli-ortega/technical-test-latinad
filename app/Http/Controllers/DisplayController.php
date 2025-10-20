@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\DisplayRequest;
 use App\Http\Services\DisplayService;
+use App\Models\Display;
+use Gate;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -37,27 +39,29 @@ class DisplayController
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Display $display)
     {
-        $display = $this->displayService->getDisplay($id);
+        Gate::authorize('view', $display);
         return response()->json($display);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(DisplayRequest $request, string $id)
+    public function update(DisplayRequest $request, Display $display)
     {
-        $display = $this->displayService->updateDisplay($id, $request->validated());
+        Gate::authorize('update', $display);
+        $display = $this->displayService->updateDisplay($display, $request->validated());
         return response()->json($display);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Display $display)
     {
-        $this->displayService->deleteDisplay($id);
-        return response()->json("Eliminado correctamente!", Response::HTTP_ACCEPTED);
+        Gate::authorize('delete', $display);
+        $this->displayService->deleteDisplay($display);
+        return response()->json(['message' => 'Eliminado correctamente'], Response::HTTP_ACCEPTED);
     }
 }

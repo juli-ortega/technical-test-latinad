@@ -27,8 +27,8 @@ Route::prefix('displays')->middleware(['api', 'auth:api'])->group(function () {
     Route::controller(DisplayController::class)->group(function () {
         Route::get('/',          'index')   ->name('displays.index');
         Route::post('/',         'store')   ->name('displays.store');
-        Route::get('/{id}',     'show')    ->name('displays.show');
-        Route::put('/{id}',     'update')  ->name('displays.update');
-        Route::delete('/{id}',  'destroy') ->name('displays.destroy');
+        Route::get('/{display}',     'show')    ->name('displays.show');
+        Route::put('/{display}',     'update')  ->name('displays.update');
+        Route::delete('/{display}',  'destroy') ->name('displays.destroy');
     });
 });

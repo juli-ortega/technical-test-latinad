@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use Illuminate\Http\Request;
+use App\Http\Controllers\DisplayController;
 use Illuminate\Support\Facades\Route;
 
 Route::get("/", function () {
@@ -20,5 +20,15 @@ Route::prefix('auth')->middleware('api')->group(function () {
             Route::post('logout',  'logout')  ->name('auth.logout');
             Route::post('me',      'me')      ->name('auth.me');
         });
+    });
+});
+
+Route::prefix('displays')->middleware(['api', 'auth:api'])->group(function () {
+    Route::controller(DisplayController::class)->group(function () {
+        Route::get('/',          'index')   ->name('displays.index');
+        Route::post('/',         'store')   ->name('displays.store');
+        Route::get('/{id}',     'show')    ->name('displays.show');
+        Route::put('/{id}',     'update')  ->name('displays.update');
+        Route::delete('/{id}',  'destroy') ->name('displays.destroy');
     });
 });

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\DisplayRequest;
 use App\Http\Services\DisplayService;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 class DisplayController
@@ -18,9 +19,9 @@ class DisplayController
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $displays = $this->displayService->getAllDisplays();
+        $displays = $this->displayService->getAllDisplays($request->all());
         return response()->json($displays);
     }
 

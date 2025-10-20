@@ -6,9 +6,22 @@ use App\Models\Display;
 
 class DisplayService
 {
-    public function getAllDisplays()
+    public function getAllDisplays(array $filters = [])
     {
-        return Display::where('user_id', auth()->id())->get();
+        $query = Display::where('user_id', auth()->id());
+
+        if (isset($filters['name'])) {
+            $query->where('name', 'like', '%' . $filters['name'] . '%');
+        }
+
+        if (isset($filters['type']) && in_array($filters['type'], ['indoor', 'outdoor'])) {
+            $query->where('type', $filters['type']);
+        }
+
+        $perPage = $filters['perPage'] ?? 15;
+        $page = $filters['page'] ?? 1;
+
+        return $query->paginate($perPage, ['*'], 'page', $page);
     }
 
     public function getDisplay($id)

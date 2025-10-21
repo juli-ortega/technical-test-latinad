@@ -6,6 +6,7 @@ RUN apt-get update && apt-get install -y \
     git \
     libzip-dev \
     curl \
+    bash \
     && docker-php-ext-install pdo_mysql zip
 
 # Instalar Composer
@@ -16,6 +17,10 @@ WORKDIR /var/www
 
 # Copiar archivos del proyecto
 COPY . .
+
+# Copiar el entrypoint que ejecutará migraciones y seeders
+COPY docker/app-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 # Instalar dependencias
 RUN composer install --no-interaction --prefer-dist
@@ -29,5 +34,6 @@ RUN php artisan storage:link --force || true
 # Exponer puerto de PHP-FPM
 EXPOSE 9000
 
-# Comando por defecto
+# Usar el entrypoint que espera la DB y ejecuta migraciones/seeders, luego arranca php-fpm
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["php-fpm"]

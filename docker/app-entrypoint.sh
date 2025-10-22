@@ -1,6 +1,17 @@
 #!/usr/bin/env bash
 set -e
 
+mkdir -p /var/www/storage/app/public/displays
+
+if [ "$(id -u 2>/dev/null || echo 1)" = "0" ]; then
+  chown -R "${UID:-www-data}:${GID:-www-data}" /var/www/storage /var/www/bootstrap/cache 2>/dev/null || true
+fi
+
+find /var/www/storage -type d -exec chmod 775 {} + 2>/dev/null || true
+find /var/www/storage -type f -exec chmod 644 {} + 2>/dev/null || true
+find /var/www/bootstrap/cache -type d -exec chmod 775 {} + 2>/dev/null || true
+find /var/www/bootstrap/cache -type f -exec chmod 644 {} + 2>/dev/null || true
+
 DB_HOST="${DB_HOST:-db}"
 DB_PORT="${DB_PORT:-3306}"
 
@@ -19,3 +30,4 @@ if [ -f /var/www/artisan ]; then
 fi
 
 exec "$@"
+# ...existing code...

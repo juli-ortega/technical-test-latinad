@@ -10,7 +10,9 @@ RUN apt-get update && apt-get install -y \
     libwebp-dev \
     curl \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
-    && docker-php-ext-install pdo_mysql zip gd
+    && docker-php-ext-install pdo_mysql zip gd \
+    && pecl install redis \
+    && docker-php-ext-enable redis
 
 # Instalar Composer
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
@@ -23,6 +25,13 @@ COPY . .
 
 COPY docker/app-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+COPY docker/queue-entrypoint.sh /usr/local/bin/docker-queue-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-queue-entrypoint.sh
+
+# Crear directorios necesarios
+RUN mkdir -p /var/www/storage/app/public/exports && \
+    chmod -R 775 /var/www/storage
 
 # Instalar dependencias
 RUN composer install --no-interaction --prefer-dist

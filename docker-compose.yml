@@ -45,6 +45,33 @@ services:
     networks:
       - backend
 
+  redis:
+    image: redis:alpine
+    container_name: latinAd-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - backend
+
+  queue-worker:
+    build: .
+    container_name: latinAd-queue
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - .:/var/www
+    depends_on:
+      - app
+      - db
+      - redis
+    networks:
+      - backend
+    user: "${UID}:${GID}"
+    entrypoint: ["/usr/local/bin/docker-queue-entrypoint.sh"]
+    command: ["php", "artisan", "queue:work"]
+
 volumes:
   dbdata:
 

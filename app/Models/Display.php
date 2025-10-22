@@ -27,6 +27,8 @@ class Display extends Model
         'price_per_day',
         'resolution_height',
         'resolution_width',
+        'photo_path',
+        'photo_thumb_path',
         'type',
     ];
 

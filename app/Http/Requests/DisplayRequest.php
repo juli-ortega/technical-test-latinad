@@ -19,6 +19,12 @@ class DisplayRequest extends FormRequest
             'price_per_day' => 'required|numeric|min:0',
             'resolution_height' => 'required|integer|min:1',
             'resolution_width' => 'required|integer|min:1',
+            'photo' => [
+                'nullable',
+                'file',
+                'max:5120',
+                'mimes:jpg,jpeg,png,webp',
+            ],
             'type' => 'required|in:indoor,outdoor',
         ];
     }

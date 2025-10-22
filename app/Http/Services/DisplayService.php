@@ -3,6 +3,9 @@
 namespace App\Http\Services;
 
 use App\Models\Display;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Laravel\Facades\Image;
 
 class DisplayService
 {
@@ -27,6 +30,13 @@ class DisplayService
     public function createDisplay(array $data)
     {
         $data['user_id'] = auth()->id();
+        if (!empty($data['photo'])) {
+            $paths = $this->processAndStoreImage($data['photo']);
+
+            $data['photo_path'] = $paths['photo_path'];
+            $data['photo_thumb_path'] = $paths['photo_thumb_path'];
+        }
+
         return Display::create($data);
     }
 
@@ -40,4 +50,28 @@ class DisplayService
     {
         return $display->delete();
     }
+
+    private function processAndStoreImage(UploadedFile $photo): array
+    {
+        $image = Image::read($photo);
+
+        $filename = uniqid('display_') . '.jpg';
+        $thumbFilename = 'thumb_' . $filename;
+
+        Storage::disk('public')->put("displays/{$filename}", $image->toJpeg(90)->toString());
+
+        $image->scaleDown(width: 400);
+        Storage::disk('public')->put("displays/{$thumbFilename}", $image->toJpeg(85)->toString());
+
+        $photoPath = Storage::url("displays/{$filename}");
+        $thumbPath = Storage::url("displays/{$thumbFilename}");
+
+        $appUrl = rtrim(config('app.url'), '/');
+
+        return [
+            'photo_path' => "{$appUrl}{$photoPath}",
+            'photo_thumb_path' => "{$appUrl}{$thumbPath}",
+        ];
+    }
+
 }

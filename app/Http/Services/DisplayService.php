@@ -42,6 +42,13 @@ class DisplayService
 
     public function updateDisplay(Display $display, array $data)
     {
+        if (!empty($data['photo'])) {
+            $this->deleteOldPhotos($display);
+            $paths = $this->processAndStoreImage($data['photo']);
+            $data['photo_path'] = $paths['photo_path'];
+            $data['photo_thumb_path'] = $paths['photo_thumb_path'];
+        }
+
         $display->update($data);
         return $display;
     }
@@ -49,6 +56,19 @@ class DisplayService
     public function deleteDisplay(Display $display)
     {
         return $display->delete();
+    }
+
+    private function deleteOldPhotos(Display $display)
+    {
+        if ($display->photo_path) {
+            $mainPath = str_replace(rtrim(config('app.url'), '/'), '', $display->photo_path);
+            $thumbPath = str_replace(rtrim(config('app.url'), '/'), '', $display->photo_thumb_path);
+
+            Storage::disk('public')->delete([
+                str_replace('/storage/', '', $mainPath),
+                str_replace('/storage/', '', $thumbPath),
+            ]);
+        }
     }
 
     private function processAndStoreImage(UploadedFile $photo): array

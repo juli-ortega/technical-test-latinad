@@ -18,7 +18,8 @@ return new class extends Migration
             $table->enum('status', ['pending', 'processing', 'ready', 'failed'])->default('pending');
             $table->string('path')->nullable();
             $table->text('error')->nullable();
-                 
+            $table->timestamp('expires_at')->nullable(); 
+            
             $table->index('user_id');
             $table->index('status');
             

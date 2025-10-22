@@ -26,10 +26,10 @@ class ProcessExport implements ShouldQueue
 
             $displays = $displayService->getAllDisplays($this->export->filters);
 
-            $csv = $this->generateCsv($displays);
+            $csv = $this->generateCsv($displays->getCollection());
 
             $filename = 'exports/' . uniqid('export_') . '.csv';
-            Storage::put($filename, $csv);
+            Storage::disk('public')->put( $filename , $csv); 
 
             $this->export->update([
                 'status' => 'ready',

@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\ExportStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,7 +30,7 @@ class Export extends Model
 
     protected $casts = [
         'filters' => 'array',
-        'status' => ExportStatus::class,
+        'expires_at' => 'datetime',
     ];
 
     public function user(): BelongsTo

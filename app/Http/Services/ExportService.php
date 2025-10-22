@@ -5,7 +5,6 @@ namespace App\Http\Services;
 use App\Jobs\ProcessExport;
 use App\Models\Export;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
 class ExportService
@@ -15,7 +14,6 @@ class ExportService
         $export = Export::create([
             'user_id' => auth()->id(),
             'filters' => $filters,
-            'status' => 'pending',
             'expires_at' => Carbon::now()->addDay(),
         ]);
 

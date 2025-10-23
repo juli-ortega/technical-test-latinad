@@ -1,6 +1,7 @@
+# Usar PHP 8.2 con FPM
 FROM php:8.2-fpm
 
-# Instalar extensiones PHP necesarias
+# Instalar dependencias del sistema y extensiones PHP necesarias
 RUN apt-get update && apt-get install -y \
     unzip \
     git \
@@ -12,9 +13,10 @@ RUN apt-get update && apt-get install -y \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
     && docker-php-ext-install pdo_mysql zip gd \
     && pecl install redis \
-    && docker-php-ext-enable redis
+    && docker-php-ext-enable redis \
+    && rm -rf /var/lib/apt/lists/*
 
-# Instalar Composer
+# Instalar Composer global
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
 # Establecer directorio de trabajo
@@ -27,21 +29,15 @@ COPY . .
 COPY .env.example .env.example
 RUN cp -n .env.example .env || true
 
-COPY docker/app-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+# Permisos para storage y bootstrap/cache
+RUN mkdir -p storage/app/public/exports \
+    && chmod -R 775 storage bootstrap/cache
 
-COPY docker/queue-entrypoint.sh /usr/local/bin/docker-queue-entrypoint.sh
-RUN chmod +x /usr/local/bin/docker-queue-entrypoint.sh
+# Variables de entorno para Render
+ENV PORT=10000
 
-# Crear directorios necesarios
-RUN mkdir -p /var/www/storage/app/public/exports && \
-    chmod -R 775 /var/www/storage
+# Exponer puerto (Render detecta automáticamente PORT)
+EXPOSE $PORT
 
-# Dar permisos a storage y bootstrap/cache
-RUN chmod -R 775 storage bootstrap/cache
-
-# Exponer puerto de PHP-FPM
-EXPOSE 9000
-
-ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
-CMD ["php-fpm"]
+# Comando final para iniciar Laravel en el puerto que Render asigna
+CMD php artisan serve --host=0.0.0.0 --port=${PORT}

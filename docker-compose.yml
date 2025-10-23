@@ -72,6 +72,27 @@ services:
     entrypoint: ["/usr/local/bin/docker-queue-entrypoint.sh"]
     command: ["php", "artisan", "queue:work"]
 
+  scheduler:
+    build: .
+    container_name: latinAd-scheduler
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - .:/var/www
+    depends_on:
+      - app
+      - db
+      - redis
+    networks:
+      - backend
+    user: "${UID}:${GID}"
+    command: >
+      sh -c "while [ true ]; do
+        php artisan schedule:run --verbose --no-interaction;
+        sleep 60;
+      done"
+
 volumes:
   dbdata:
 

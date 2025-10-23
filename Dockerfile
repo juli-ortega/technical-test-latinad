@@ -23,6 +23,10 @@ WORKDIR /var/www
 # Copiar archivos del proyecto
 COPY . .
 
+# Copiar y configurar .env si no existe
+COPY .env.example .env.example
+RUN cp -n .env.example .env || true
+
 COPY docker/app-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
@@ -33,18 +37,11 @@ RUN chmod +x /usr/local/bin/docker-queue-entrypoint.sh
 RUN mkdir -p /var/www/storage/app/public/exports && \
     chmod -R 775 /var/www/storage
 
-# Instalar dependencias
-RUN composer install --no-interaction --prefer-dist
-
 # Dar permisos a storage y bootstrap/cache
 RUN chmod -R 775 storage bootstrap/cache
-
-# Crear el symlink de storage
-RUN php artisan storage:link --force || true
 
 # Exponer puerto de PHP-FPM
 EXPOSE 9000
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
-# Comando por defecto
 CMD ["php-fpm"]

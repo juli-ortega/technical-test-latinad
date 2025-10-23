@@ -12,6 +12,23 @@ find /var/www/storage -type f -exec chmod 644 {} + 2>/dev/null || true
 find /var/www/bootstrap/cache -type d -exec chmod 775 {} + 2>/dev/null || true
 find /var/www/bootstrap/cache -type f -exec chmod 644 {} + 2>/dev/null || true
 
+# Install dependencies first
+echo "Installing dependencies..."
+composer install --no-interaction --no-progress
+
+# Then generate keys and run other artisan commands
+if [ -f .env ]; then
+    if ! grep -q "^APP_KEY=" .env || grep -q "^APP_KEY=$" .env; then
+        echo "Generating application key..."
+        php artisan key:generate --force
+    fi
+
+    if ! grep -q "^JWT_SECRET=" .env || grep -q "^JWT_SECRET=$" .env; then
+        echo "Generating JWT secret..."
+        php artisan jwt:secret --force
+    fi
+fi
+
 DB_HOST="${DB_HOST:-db}"
 DB_PORT="${DB_PORT:-3306}"
 
@@ -30,4 +47,3 @@ if [ -f /var/www/artisan ]; then
 fi
 
 exec "$@"
-# ...existing code...

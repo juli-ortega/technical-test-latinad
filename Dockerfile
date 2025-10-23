@@ -1,6 +1,6 @@
 FROM php:8.2-fpm
 
-# Instalar extensiones necesarias y Composer
+# Instalar extensiones y Composer
 RUN apt-get update && apt-get install -y \
     unzip \
     git \
@@ -18,19 +18,19 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /var/www
 
-# Copiar todo el proyecto
+# Copiar proyecto
 COPY . .
 
-# Instalar dependencias de PHP (sin dev)
+# Instalar dependencias
 RUN composer install --no-dev --optimize-autoloader
 
-# Permisos para Laravel
+# Permisos
 RUN mkdir -p storage/app/public/exports \
     && chmod -R 775 storage bootstrap/cache
 
-# Puerto que Render asigna
+# Puerto Render
 ENV PORT=10000
 EXPOSE $PORT
 
-# Comando de inicio (clave, migraciones, seeders y servidor)
-CMD sh -c "php artisan key:generate --force && php artisan migrate --force && php artisan db:seed --force && php artisan queue:work --daemon & php artisan serve --host=0.0.0.0 --port=${PORT}"
+# Comando de inicio
+CMD ["sh", "-c", "cd /var/www && php artisan key:generate --force && php artisan migrate --force && php artisan db:seed --force && php artisan queue:work --daemon & php artisan serve --host=0.0.0.0 --port=${PORT}"]

@@ -1,7 +1,14 @@
 FROM php:8.2-fpm
 
-# Extensiones y Composer
-RUN apt-get update && apt-get install -y unzip git libzip-dev libpng-dev libjpeg-dev libwebp-dev curl \
+# Instalar extensiones necesarias y Composer
+RUN apt-get update && apt-get install -y \
+    unzip \
+    git \
+    libzip-dev \
+    libpng-dev \
+    libjpeg-dev \
+    libwebp-dev \
+    curl \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
     && docker-php-ext-install pdo_mysql zip gd \
     && pecl install redis \
@@ -11,19 +18,19 @@ RUN apt-get update && apt-get install -y unzip git libzip-dev libpng-dev libjpeg
 
 WORKDIR /var/www
 
-# Copiar proyecto primero (sin vendor)
+# Copiar todo el proyecto
 COPY . .
 
-# Instalar dependencias de PHP
+# Instalar dependencias de PHP (sin dev)
 RUN composer install --no-dev --optimize-autoloader
 
-# Permisos
+# Permisos para Laravel
 RUN mkdir -p storage/app/public/exports \
     && chmod -R 775 storage bootstrap/cache
 
-# Puerto para Render
+# Puerto que Render asigna
 ENV PORT=10000
 EXPOSE $PORT
 
-# Levantar Laravel en el puerto que Render asigna
-CMD php artisan serve --host=0.0.0.0 --port=${PORT}
+# Comando de inicio (clave, migraciones, seeders y servidor)
+CMD sh -c "php artisan key:generate --force && php artisan migrate --force && php artisan db:seed --force && php artisan queue:work --daemon & php artisan serve --host=0.0.0.0 --port=${PORT}"

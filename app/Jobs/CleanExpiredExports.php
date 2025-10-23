@@ -14,6 +14,10 @@ class CleanExpiredExports implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    /**
+     * Clean the expired csv.
+     * @return void
+     */
     public function handle()
     {
         Export::where('expires_at', '<', now())

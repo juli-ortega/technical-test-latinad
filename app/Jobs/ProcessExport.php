@@ -28,13 +28,11 @@ class ProcessExport implements ShouldQueue
             $filename = 'exports/' . uniqid('export_') . '.csv';
             $handle = fopen(Storage::disk('public')->path($filename), 'w');
 
-            // Write headers
-            fputcsv($handle, ['Id', 'Name', 'Description', 'Price_per_day', 'Type', 'Resolution_height', 'Resolution_width']);
+            fputcsv($handle, ['Id', 'Name', 'Description', 'Price_per_day', 'Type', 'Resolution_height', 'Resolution_width']); // Write headers
 
-            // Process in chunks of 1000
-            $displays = $displayService->getAllDisplays($this->export->filters, $this->export->user_id);
+            $displays = $displayService->getAllDisplays($this->export->filters, $this->export->user_id); // Process in chunks of 20
 
-            $displays->chunk(1000)->each(function ($chunk) use ($handle) {
+            $displays->chunk(20)->each(function ($chunk) use ($handle) {
                 foreach ($chunk as $display) {
                     fputcsv($handle, [
                         $display->id,

@@ -19,7 +19,9 @@ class DisplayController
     }
 
     /**
-     * Display a listing of the resource.
+     * Get all displays
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse
      */
     public function index(Request $request)
     {
@@ -28,7 +30,9 @@ class DisplayController
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Create a new display
+     * @param \App\Http\Requests\DisplayRequest $request
+     * @return \Illuminate\Http\JsonResponse
      */
     public function store(DisplayRequest $request)
     {
@@ -37,7 +41,9 @@ class DisplayController
     }
 
     /**
-     * Display the specified resource.
+     * Get a only one display
+     * @param \App\Models\Display $display
+     * @return \Illuminate\Http\JsonResponse
      */
     public function show(Display $display)
     {
@@ -46,7 +52,10 @@ class DisplayController
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the display with the given data
+     * @param \App\Http\Requests\DisplayRequest $request
+     * @param \App\Models\Display $display
+     * @return \Illuminate\Http\JsonResponse
      */
     public function update(DisplayRequest $request, Display $display)
     {
@@ -54,9 +63,10 @@ class DisplayController
         $display = $this->displayService->updateDisplay($display, $request->validated());
         return response()->json($display);
     }
-
     /**
-     * Remove the specified resource from storage.
+     * Delete the specified display
+     * @param \App\Models\Display $display
+     * @return \Illuminate\Http\JsonResponse
      */
     public function destroy(Display $display)
     {

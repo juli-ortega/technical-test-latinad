@@ -18,18 +18,33 @@ class ExportController
         $this->exportService = $exportService;
     }
 
+    /**
+     * Create a new export request.
+     * @param \App\Http\Requests\ExportRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function solicit(ExportRequest $request)
     {
-        $export = $this->exportService->createExport($request->validated());
+        $export = $this->exportService->createExport($request->validated()); 
         return response()->json(['export_id' => $export->id], Response::HTTP_ACCEPTED);
     }
 
+    /**
+     * Ask how is my download
+     * @param \App\Models\Export $export
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function consult(Export $export)
     {
         Gate::authorize('view', $export);
         return response()->json($this->exportService->getExportStatus($export));
     }
 
+    /**
+     * Download the exported file.
+     * @param \App\Models\Export $export
+     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
+     */
     public function download(Export $export)
     {
         Gate::authorize('download', $export);

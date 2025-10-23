@@ -38,7 +38,7 @@ class ExportController
         if ($export->status !== 'ready' || !$export->path) {
             abort(404, 'Archivo no disponible');
         }
-        
+
         if ($export->expires_at->isPast()) {
             abort(403, 'El enlace de descarga ha expirado');
         }

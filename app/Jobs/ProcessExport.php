@@ -25,49 +25,42 @@ class ProcessExport implements ShouldQueue
         try {
             $this->export->update(['status' => 'processing']);
 
-            $displays = $displayService->getAllDisplays($this->export->filters, $this->export->user_id);
-
-            $csv = $this->generateCsv($displays->items());
-
             $filename = 'exports/' . uniqid('export_') . '.csv';
-            Storage::disk('public')->put( $filename , $csv); 
+            $handle = fopen(Storage::disk('public')->path($filename), 'w');
+
+            // Write headers
+            fputcsv($handle, ['Id', 'Name', 'Description', 'Price_per_day', 'Type', 'Resolution_height', 'Resolution_width']);
+
+            // Process in chunks of 1000
+            $displays = $displayService->getDisplaysQuery($this->export->filters, $this->export->user_id);
+            $displays->chunk(1000, function ($chunk) use ($handle) {
+                foreach ($chunk as $display) {
+                    fputcsv($handle, [
+                        $display->id,
+                        $display->name,
+                        $display->description,
+                        $display->price_per_day,
+                        $display->type,
+                        $display->resolution_height,
+                        $display->resolution_width,
+                    ]);
+                }
+            });
+
+            fclose($handle);
 
             $this->export->update([
                 'status' => 'ready',
                 'path' => $filename,
             ]);
         } catch (\Exception $e) {
+            if (isset($handle)) {
+                fclose($handle);
+            }
             $this->export->update([
                 'status' => 'failed',
                 'error' => $e->getMessage()
             ]);
         }
-    }
-
-    private function generateCsv(array $displays): string
-    {
-        $handle = fopen('php://temp', 'r+');
-
-        // Headers
-        fputcsv($handle, ['Id', 'Name', 'Description', 'Price_per_day', 'Type', 'Resolution_height', 'Resolution_width']);
-
-        // Data
-        foreach ($displays as $display) {
-            fputcsv($handle, [
-                $display->id,
-                $display->name,
-                $display->description,
-                $display->price_per_day,
-                $display->type,
-                $display->resolution_height,
-                $display->resolution_width,
-            ]);
-        }
-
-        rewind($handle);
-        $csv = stream_get_contents($handle);
-        fclose($handle);
-
-        return $csv;
     }
 }

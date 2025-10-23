@@ -36,8 +36,11 @@ Route::prefix('displays')->middleware(['api', 'auth:api'])->group(function () {
 
 Route::prefix('exports/displays')->middleware(['api', 'auth:api'])->group(function () {
     Route::controller(ExportController::class)->group(function () {
-        Route::post('/', 'solicit')->name('exports.solicit');
+        Route::post('/', 'solicit')
+            ->middleware('throttle:5,60,exports-solicit')
+            ->name('exports.solicit');
         Route::get('/{export}', 'consult')->name('exports.consult');
+
         Route::get('/{export}/download', 'download')
             ->name('exports.download')
             ->middleware('signed');

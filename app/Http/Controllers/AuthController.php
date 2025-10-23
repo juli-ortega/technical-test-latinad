@@ -10,7 +10,6 @@ class AuthController
  
     /**
      * Register a User.
-     *
      * @return \Illuminate\Http\JsonResponse
      */
     public function register() {
@@ -33,10 +32,8 @@ class AuthController
         return response()->json($user, 201);
     }
   
-  
     /**
      * Get a JWT via given credentials.
-     *
      * @return \Illuminate\Http\JsonResponse
      */
     public function login()
@@ -52,7 +49,6 @@ class AuthController
   
     /**
      * Get the authenticated User.
-     *
      * @return \Illuminate\Http\JsonResponse
      */
     public function me()
@@ -62,7 +58,6 @@ class AuthController
   
     /**
      * Log the user out (Invalidate the token).
-     *
      * @return \Illuminate\Http\JsonResponse
      */
     public function logout()
@@ -74,9 +69,7 @@ class AuthController
   
     /**
      * Get the token array structure.
-     *
      * @param  string $token
-     *
      * @return \Illuminate\Http\JsonResponse
      */
     protected function respondWithToken($token)

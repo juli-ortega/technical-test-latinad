@@ -9,6 +9,11 @@ use Illuminate\Support\Facades\URL;
 
 class ExportService
 {
+    /**
+     * Create a new export request
+     * @param array $filters
+     * @return \App\Models\Export
+     */
     public function createExport(array $filters): Export
     {
         $export = Export::create([
@@ -17,11 +22,16 @@ class ExportService
             'expires_at' => Carbon::now()->addDay(),
         ]);
 
-        ProcessExport::dispatch($export);
+        ProcessExport::dispatch($export); // Dispatch the job to process the export
 
         return $export;
     }
 
+    /**
+     * Get the status of an export
+     * @param \App\Models\Export $export
+     * @return array
+     */
     public function getExportStatus(Export $export)
     {
         if ($export->status === 'ready' && $export->path) {

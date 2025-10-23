@@ -23,7 +23,7 @@ Proyecto desarrollado como prueba técnica para LatinAd utilizando Laravel 12 y 
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/tu-usuario/technical-test-latinAd.git
+git clone https://github.com/juli-ortega/technical-test-latinad.git
 cd technical-test-latinAd
 ```
 
@@ -33,11 +33,12 @@ Un solo comando y listo! 🎉
 
 ```bash
 Para inicializar el proyecto:
-1. Dar permisos de ejecución al script (solo si es necesario):
+1. Ejecutar:
+   ./init.sh
+
+2. Dar permisos de ejecución al script (solo si es necesario):
    chmod +x init.sh
 
-2. Ejecutar:
-   ./init.sh
 
 ```
 
@@ -49,8 +50,8 @@ Para inicializar el proyecto:
 
 Puedes encontrar la documentación completa de la API en los siguientes enlaces:
 
--   [Documentación Completa (Google Drive)](https://drive.google.com/your-link)
--   [Colección de Postman](https://www.postman.com/your-collection-link)
+-   [Documentación Completa (Google Drive)](https://docs.google.com/document/d/1BsEtxYCnlYQW1JWanEiCFwNoT3Ff03jI/edit?usp=sharing&ouid=107688706283612760273&rtpof=true&sd=true)
+-   [Colección de Postman](https://api.postman.com/collections/33086316-5441e755-6799-4e18-b0f6-52bb112bd9e5?access_key=PMAT-01K890C1N6VAKC6Z0AABNY0E0P o https://drive.google.com/file/d/14KxVAW_AqMikXk7IjxiYJdRnMVrcBcqU/view?usp=sharing)
 
 ### Estructura del Proyecto
 

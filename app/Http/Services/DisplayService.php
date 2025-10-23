@@ -9,9 +9,13 @@ use Intervention\Image\Laravel\Facades\Image;
 
 class DisplayService
 {
-    public function getAllDisplays(array $filters = [])
+    public static function getAllDisplays(array $filters = [], ?int $userId = null)
     {
-        $query = Display::where('user_id', auth()->id());
+        $query = Display::query();
+
+        if ($userId) {
+            $query->where('user_id', $userId);
+        }
 
         if (isset($filters['name'])) {
             $query->where('name', 'like', '%' . $filters['name'] . '%');
@@ -26,6 +30,7 @@ class DisplayService
 
         return $query->paginate($perPage, ['*'], 'page', $page);
     }
+
 
     public function createDisplay(array $data)
     {

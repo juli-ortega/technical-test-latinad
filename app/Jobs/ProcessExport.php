@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Models\Display;
 use App\Models\Export;
 use App\Http\Services\DisplayService;
 use Illuminate\Bus\Queueable;
@@ -24,9 +25,9 @@ class ProcessExport implements ShouldQueue
         try {
             $this->export->update(['status' => 'processing']);
 
-            $displays = $displayService->getAllDisplays($this->export->filters);
+            $displays = $displayService->getAllDisplays($this->export->filters, $this->export->user_id);
 
-            $csv = $this->generateCsv($displays->getCollection());
+            $csv = $this->generateCsv($displays->items());
 
             $filename = 'exports/' . uniqid('export_') . '.csv';
             Storage::disk('public')->put( $filename , $csv); 
@@ -43,7 +44,7 @@ class ProcessExport implements ShouldQueue
         }
     }
 
-    private function generateCsv($displays): string
+    private function generateCsv(array $displays): string
     {
         $handle = fopen('php://temp', 'r+');
 

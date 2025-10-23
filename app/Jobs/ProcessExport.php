@@ -32,8 +32,9 @@ class ProcessExport implements ShouldQueue
             fputcsv($handle, ['Id', 'Name', 'Description', 'Price_per_day', 'Type', 'Resolution_height', 'Resolution_width']);
 
             // Process in chunks of 1000
-            $displays = $displayService->getDisplaysQuery($this->export->filters, $this->export->user_id);
-            $displays->chunk(1000, function ($chunk) use ($handle) {
+            $displays = $displayService->getAllDisplays($this->export->filters, $this->export->user_id);
+
+            $displays->chunk(1000)->each(function ($chunk) use ($handle) {
                 foreach ($chunk as $display) {
                     fputcsv($handle, [
                         $display->id,

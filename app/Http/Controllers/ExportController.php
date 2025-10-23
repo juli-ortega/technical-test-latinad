@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ExportRequest;
 use App\Http\Services\ExportService;
 use App\Models\Export;
+use Gate;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 
@@ -25,15 +26,13 @@ class ExportController
 
     public function consult(Export $export)
     {
+        Gate::authorize('view', $export);
         return response()->json($this->exportService->getExportStatus($export));
     }
 
     public function download(Export $export)
     {
-        // Validar ownership
-        if ($export->user_id !== auth()->id()) {
-            abort(403, 'No autorizado para descargar este archivo');
-        }
+        Gate::authorize('download', $export);
 
         if ($export->status !== 'ready' || !$export->path) {
             abort(404, 'Archivo no disponible');

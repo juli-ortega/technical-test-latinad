@@ -9,7 +9,7 @@ use Intervention\Image\Laravel\Facades\Image;
 
 class DisplayService
 {
-    public static function getAllDisplays(array $filters = [], ?int $userId = null)
+    public function getAllDisplays(array $filters = [], ?int $userId = null)
     {
         $query = Display::query();
 
